@@ -2,318 +2,733 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>家庭耗材管理系統 v1.6</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>家庭耗材管家 v3.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { font-family: 'Microsoft JhengHei', sans-serif; background-color: #f3f4f6; scroll-behavior: smooth; }
-        .card { transition: all 0.3s ease; }
-        .card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
-        input::-webkit-calendar-picker-indicator { opacity: 100; }
-        .editing-mode { border: 2px solid #3b82f6 !important; background-color: #eff6ff !important; }
+        :root {
+            --bg-canvas: #f4f5f7;
+        }
+        body { 
+            font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background-color: var(--bg-canvas);
+            color: #18181b;
+            -webkit-tap-highlight-color: transparent;
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+        }
+        .glass-header {
+            background: rgba(244, 245, 247, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .bento-card {
+            background: #ffffff;
+            border: 1px solid rgba(24, 24, 27, 0.06);
+            box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.03), 0 1px 3px -1px rgba(0, 0, 0, 0.02);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bento-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.06), 0 4px 8px -4px rgba(0, 0, 0, 0.03);
+            border-color: rgba(24, 24, 27, 0.12);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(16px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
     </style>
 </head>
-<body class="p-4 md:p-8 text-gray-800">
+<body class="pb-24">
 
-    <div class="max-w-4xl mx-auto">
-        <header class="mb-8 flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-800"><i class="fas fa-tools mr-2 text-blue-600"></i>家庭耗材管理</h1>
-                <p class="text-gray-500 text-sm">v1.6 支援項目修改功能</p>
+    <!-- 玻璃擬態頂部導覽列 -->
+    <header class="glass-header sticky top-0 z-30 border-b border-zinc-200/70">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-sm">
+                    <i class="fas fa-layer-group text-sm"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 leading-none">耗材與保養管家</h1>
+                    <p class="text-[11px] text-zinc-400 font-medium mt-0.5">Home Maintenance & Supplies</p>
+                </div>
             </div>
-            <button onclick="toggleModal('settingsModal')" class="text-gray-400 hover:text-blue-600 transition">
-                <i class="fas fa-cog fa-lg"></i>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleModal('settingsModal')" class="w-9 h-9 rounded-xl bg-white border border-zinc-200/80 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 flex items-center justify-center transition shadow-2xs" title="資料備份與還原">
+                    <i class="fas fa-cloud-arrow-up text-sm"></i>
+                </button>
+                <button onclick="openAddModal()" class="bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <i class="fas fa-plus text-xs"></i>
+                    <span>新增項目</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
+        
+        <!-- Bento 數據狀態儀表板 -->
+        <section class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
+            <button onclick="setStatusFilter('expired')" id="stat-expired" class="stat-btn bento-card rounded-2xl p-3.5 sm:p-4 text-left relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500">已到期</span>
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span id="count-expired" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">0</span>
+                    <span class="text-[11px] text-zinc-400 font-medium">項</span>
+                </div>
             </button>
-        </header>
 
-        <div id="formContainer" class="bg-white rounded-lg shadow-md p-6 mb-8 transition-all">
-            <div class="flex justify-between items-center mb-4 border-b pb-2">
-                <h2 id="formTitle" class="text-lg font-bold text-gray-700">新增耗材項目</h2>
-                <button id="cancelEditBtn" onclick="resetForm()" class="hidden text-sm text-red-500 hover:underline">取消編輯</button>
+            <button onclick="setStatusFilter('soon')" id="stat-soon" class="stat-btn bento-card rounded-2xl p-3.5 sm:p-4 text-left relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500">14天內到期</span>
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span id="count-soon" class="text-2xl sm:text-3xl font-extrabold text-amber-500 tracking-tight">0</span>
+                    <span class="text-[11px] text-zinc-400 font-medium">項</span>
+                </div>
+            </button>
+
+            <button onclick="setStatusFilter('all')" id="stat-all" class="stat-btn bento-card rounded-2xl p-3.5 sm:p-4 text-left relative overflow-hidden ring-2 ring-zinc-900">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-zinc-500">全部項目</span>
+                    <span class="w-2 h-2 rounded-full bg-zinc-800"></span>
+                </div>
+                <div class="flex items-baseline gap-1">
+                    <span id="count-all" class="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">0</span>
+                    <span class="text-[11px] text-zinc-400 font-medium">項</span>
+                </div>
+            </button>
+        </section>
+
+        <!-- 搜尋框 + 膠囊分類橫向滑動列 -->
+        <section class="mb-6 space-y-3">
+            <div class="relative">
+                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
+                <input type="text" id="searchInput" oninput="render()" placeholder="搜尋品項名稱、設備分類或規格型號..." class="w-full pl-9 pr-9 py-2.5 bg-white border border-zinc-200/80 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 text-xs">
+                    <i class="fas fa-times-circle"></i>
+                </button>
             </div>
-            <form id="itemForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="hidden" id="editingId" value="">
+
+            <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        </section>
+
+        <!-- 卡片網格 -->
+        <section id="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    </main>
+
+    <!-- 維護 / 換新 日期選擇 Modal (取代原本生硬的瀏覽器 confirm 彈窗) -->
+    <div id="actionModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate">
+            <div class="flex justify-between items-start pb-3 mb-4 border-b border-zinc-100">
+                <div>
+                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">更新保養 / 更換進度</span>
+                    <h3 id="actionItemName" class="text-base font-bold text-zinc-900 mt-1.5 leading-snug">項目名稱</h3>
+                </div>
+                <button onclick="toggleModal('actionModal')" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-500 hover:text-zinc-800 flex items-center justify-center shrink-0">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+
+            <form id="actionForm" class="space-y-4">
+                <input type="hidden" id="actionItemId" value="">
                 
                 <div>
-                    <label class="block text-sm font-medium text-gray-600">分類</label>
-                    <input type="text" id="category" list="categoryList" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 focus:ring-blue-500" placeholder="例如: 飲水機" required autocomplete="off">
-                    <datalist id="categoryList"></datalist>
+                    <label class="block text-xs font-semibold text-zinc-600 mb-1.5">完成維護 / 更換日期</label>
+                    <input type="date" id="actionDate" class="w-full border border-zinc-200 bg-zinc-50/70 focus:bg-white px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-800 focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none" required>
+                    <p class="text-[11px] text-zinc-400 mt-1.5">預設為今日，若為前幾天處理可點選日曆補登，下次週期將以此日期重新計算。</p>
+                </div>
+
+                <div class="pt-2 flex gap-2.5">
+                    <button type="button" onclick="toggleModal('actionModal')" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-2.5 rounded-xl text-sm transition">
+                        取消
+                    </button>
+                    <button type="submit" class="flex-2 w-2/3 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i class="fas fa-check text-xs"></i>
+                        <span>確認更新紀錄</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新增 / 編輯 抽屜式 Modal -->
+    <div id="formModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-4 mb-5 border-b border-zinc-100">
+                <h2 id="formTitle" class="text-lg font-bold text-zinc-900">新增維護 / 耗材項目</h2>
+                <button onclick="closeFormModal()" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800 flex items-center justify-center transition">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+
+            <form id="itemForm" class="space-y-4">
+                <input type="hidden" id="editingId" value="">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">設備 / 空間分類 *</label>
+                        <input type="text" id="category" list="categoryList" class="w-full rounded-xl border-zinc-200 bg-zinc-50/50 focus:bg-white border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition" placeholder="如：飲水機、空氣清淨機" required autocomplete="off">
+                        <datalist id="categoryList"></datalist>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">品項 / 維護項目名稱 *</label>
+                        <input type="text" id="name" class="w-full rounded-xl border-zinc-200 bg-zinc-50/50 focus:bg-white border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition" placeholder="如：清洗前置濾網、RO濾心" required>
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-600">品項名稱</label>
-                    <input type="text" id="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm border p-2 focus:ring-blue-500" placeholder="例如: 第一道濾心" required>
-                </div>
-
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-gray-600">更換模式</label>
-                    <div class="flex gap-6 mt-2">
-                        <label class="flex items-center cursor-pointer">
-                            <input type="radio" name="mode" value="cycle" checked onchange="toggleModeUI()" class="w-4 h-4 text-blue-600">
-                            <span class="ml-2 text-sm">週期性更換</span>
+                    <label class="block text-xs font-semibold text-zinc-600 mb-1.5">週期模式</label>
+                    <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-xl">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="mode" value="cycle" checked onchange="toggleModeUI()" class="peer sr-only">
+                            <div class="text-center py-2 text-xs font-semibold rounded-lg text-zinc-500 peer-checked:bg-white peer-checked:text-zinc-900 peer-checked:shadow-2xs transition">
+                                <i class="far fa-clock mr-1"></i>固定週期維護 / 更換
+                            </div>
                         </label>
-                        <label class="flex items-center cursor-pointer">
-                            <input type="radio" name="mode" value="manual" onchange="toggleModeUI()" class="w-4 h-4 text-blue-600">
-                            <span class="ml-2 text-sm">故障/用完才換</span>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="mode" value="manual" onchange="toggleModeUI()" class="peer sr-only">
+                            <div class="text-center py-2 text-xs font-semibold rounded-lg text-zinc-500 peer-checked:bg-white peer-checked:text-zinc-900 peer-checked:shadow-2xs transition">
+                                <i class="fas fa-wrench mr-1"></i>故障 / 視情況處理
+                            </div>
                         </label>
                     </div>
                 </div>
 
-                <div id="cycleInputGroup" class="md:col-span-2 flex gap-2">
-                    <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-600">更換週期</label>
-                        <input type="number" id="intervalValue" class="mt-1 block w-full border p-2 rounded" value="3">
+                <div id="cycleInputGroup" class="grid grid-cols-2 gap-3 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200/60">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-500 mb-1">週期長度</label>
+                        <input type="number" id="intervalValue" min="1" class="w-full border border-zinc-200 px-3 py-2 rounded-lg text-sm bg-white focus:border-zinc-900 outline-none" value="3">
                     </div>
-                    <div class="flex-1">
-                        <label class="block text-sm font-medium text-gray-600">單位</label>
-                        <select id="intervalUnit" class="mt-1 block w-full border p-2 rounded bg-white">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-500 mb-1">時間單位</label>
+                        <select id="intervalUnit" class="w-full border border-zinc-200 px-3 py-2 rounded-lg text-sm bg-white focus:border-zinc-900 outline-none">
                             <option value="month">個月</option>
                             <option value="day">天</option>
                         </select>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">上次更換日期</label>
-                    <input type="date" id="lastDate" class="mt-1 block w-full border p-2 rounded" required>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">上次維護 / 更換日期 *</label>
+                        <input type="date" id="lastDate" class="w-full border border-zinc-200 bg-zinc-50/50 focus:bg-white px-3.5 py-2.5 rounded-xl text-sm focus:border-zinc-900 outline-none" required>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">型號 / 備註</label>
+                        <input type="text" id="note" class="w-full border border-zinc-200 bg-zinc-50/50 focus:bg-white px-3.5 py-2.5 rounded-xl text-sm focus:border-zinc-900 outline-none" placeholder="選填，如：水洗晾乾即可">
+                    </div>
                 </div>
 
-                <div class="flex items-end">
-                    <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 shadow-sm transition">
-                        <i class="fas fa-save mr-1"></i> 儲存項目
+                <div class="pt-3 flex gap-2.5">
+                    <button type="button" onclick="closeFormModal()" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-3 rounded-xl text-sm transition">
+                        取消
+                    </button>
+                    <button type="submit" id="submitBtn" class="flex-2 w-2/3 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-3 rounded-xl text-sm shadow-sm transition">
+                        儲存項目
                     </button>
                 </div>
             </form>
         </div>
-
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-            <h2 class="text-xl font-bold text-gray-700">耗材列表 <span id="itemCount" class="text-sm font-normal text-gray-400 ml-1"></span></h2>
-            <div class="flex items-center w-full sm:w-auto bg-white border rounded-md px-3 py-1 shadow-sm">
-                <i class="fas fa-filter text-gray-300 mr-2 text-sm"></i>
-                <select id="categoryFilter" onchange="render()" class="bg-transparent border-none text-sm focus:ring-0 w-full cursor-pointer">
-                    <option value="all">顯示全部項目</option>
-                </select>
-            </div>
-        </div>
-
-        <div id="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </div>
 
-    <div id="settingsModal" class="fixed inset-0 bg-black/50 hidden flex items-center justify-center z-50 p-4">
-        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full">
-            <h3 class="text-lg font-bold mb-4 flex items-center"><i class="fas fa-database mr-2 text-green-600"></i>資料備份與還原</h3>
-            <div class="space-y-3">
-                <button onclick="exportData()" class="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition">匯出資料檔案 (.json)</button>
-                <div class="border-t pt-4">
-                    <p class="text-xs text-gray-500 mb-2 font-medium">從檔案還原：</p>
-                    <input type="file" id="importFile" onchange="importData(this)" class="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"/>
+    <!-- 備份與還原 Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-zinc-100">
+                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                    <i class="fas fa-database text-zinc-700"></i>跨裝置資料備份與還原
+                </h3>
+                <button onclick="toggleModal('settingsModal')" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-500 hover:text-zinc-800 flex items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <p class="text-xs text-zinc-500 leading-relaxed bg-zinc-50 p-3.5 rounded-xl border border-zinc-100">
+                    資料目前儲存在此瀏覽器本機空間。更換手機或跨電腦同步時，請先匯出 JSON 備份檔，再於目標裝置匯入。
+                </p>
+
+                <button onclick="exportData()" class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fas fa-download"></i> 匯出 JSON 備份檔
+                </button>
+                
+                <div class="border-t border-zinc-100 pt-4">
+                    <label class="block text-xs font-semibold text-zinc-700 mb-2">從備份檔還原資料：</label>
+                    <input type="file" id="importFile" accept=".json" onchange="importData(this)" class="block w-full text-xs text-zinc-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-800 hover:file:bg-zinc-200 cursor-pointer transition"/>
                 </div>
             </div>
-            <button onclick="toggleModal('settingsModal')" class="mt-6 w-full text-gray-400 text-sm hover:text-gray-600 transition">關閉視窗</button>
+        </div>
+    </div>
+
+    <!-- 歷史紀錄 Modal -->
+    <div id="historyModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate">
+            <div class="flex justify-between items-center pb-3 mb-3 border-b border-zinc-100">
+                <h3 id="historyTitle" class="text-sm font-bold text-zinc-900">維護 / 更換紀錄</h3>
+                <button onclick="toggleModal('historyModal')" class="w-7 h-7 rounded-full bg-zinc-100 text-zinc-500 flex items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+            </div>
+            <div id="historyList" class="max-h-64 overflow-y-auto space-y-2 py-1 text-sm"></div>
         </div>
     </div>
 
     <script>
+        // --- 狀態初始化 ---
         let items = JSON.parse(localStorage.getItem('consumableItems')) || [];
-        document.getElementById('lastDate').valueAsDate = new Date();
+        let statusFilter = 'all';   // 'all' | 'expired' | 'soon'
+        let categoryFilter = 'all'; // 'all' | 具體分類名稱
 
+        items = items.map(item => ({
+            ...item,
+            note: item.note || '',
+            history: Array.isArray(item.history) ? item.history : [item.lastDate]
+        }));
+
+        // --- 本地精準日期計算 ---
+        function getTodayLocalStr() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now - offset).toISOString().split('T')[0];
+        }
+
+        function parseLocalDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d, 0, 0, 0);
+        }
+
+        function getNextDateObj(item) {
+            const d = parseLocalDate(item.lastDate);
+            const v = parseInt(item.intervalValue) || 1;
+            if (item.intervalUnit === 'month') {
+                const targetMonth = d.getMonth() + v;
+                d.setMonth(targetMonth);
+                if (d.getMonth() !== ((targetMonth % 12) + 12) % 12) {
+                    d.setDate(0);
+                }
+            } else {
+                d.setDate(d.getDate() + v);
+            }
+            return d;
+        }
+
+        function getNextDateStr(item) {
+            const d = getNextDateObj(item);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getRemainingDays(item) {
+            const next = getNextDateObj(item);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+            return Math.round((next - today) / 86400000);
+        }
+
+        function getLifePercentage(item) {
+            const start = parseLocalDate(item.lastDate);
+            const end = getNextDateObj(item);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+            
+            const totalSpan = end - start;
+            if (totalSpan <= 0) return 0;
+            const remainingSpan = end - today;
+            const pct = Math.round((remainingSpan / totalSpan) * 100);
+            return Math.max(0, Math.min(100, pct));
+        }
+
+        // --- 核心渲染 ---
         function render() {
             const dashboard = document.getElementById('dashboard');
-            const filterValue = document.getElementById('categoryFilter').value || 'all';
+            const searchInput = document.getElementById('searchInput');
+            const keyword = searchInput.value.trim().toLowerCase();
+            
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !keyword);
 
-            // 更新選單與建議清單
-            updateCategoryUI(filterValue);
+            updateCategoryUI();
+            updateDashboardStats();
 
-            // 篩選
-            let displayItems = items.filter(i => filterValue === 'all' || i.category === filterValue);
-            document.getElementById('itemCount').textContent = `(${displayItems.length})`;
+            let displayItems = items.filter(item => {
+                if (categoryFilter !== 'all' && item.category !== categoryFilter) return false;
+                
+                if (statusFilter === 'expired') {
+                    if (item.mode !== 'cycle' || getRemainingDays(item) >= 0) return false;
+                } else if (statusFilter === 'soon') {
+                    if (item.mode !== 'cycle') return false;
+                    const days = getRemainingDays(item);
+                    if (days < 0 || days > 14) return false;
+                }
 
-            // 排序
+                if (keyword) {
+                    const match = item.name.toLowerCase().includes(keyword) || 
+                                  item.category.toLowerCase().includes(keyword) || 
+                                  (item.note || '').toLowerCase().includes(keyword);
+                    if (!match) return false;
+                }
+                return true;
+            });
+
             displayItems.sort((a, b) => {
-                if(a.mode === 'manual' && b.mode !== 'manual') return 1;
-                if(a.mode !== 'manual' && b.mode === 'manual') return -1;
-                return (a.mode === 'cycle') ? getRemainingDays(a) - getRemainingDays(b) : 0;
+                if (a.mode === 'manual' && b.mode !== 'manual') return 1;
+                if (a.mode !== 'manual' && b.mode === 'manual') return -1;
+                if (a.mode === 'manual' && b.mode === 'manual') return b.id - a.id;
+                return getRemainingDays(a) - getRemainingDays(b);
             });
 
             dashboard.innerHTML = '';
             if (displayItems.length === 0) {
-                dashboard.innerHTML = `<div class="col-span-full text-center text-gray-400 py-16 bg-white rounded-lg border-2 border-dashed">尚無項目</div>`;
+                dashboard.innerHTML = `
+                    <div class="col-span-full flex flex-col items-center justify-center py-16 px-4 bg-white rounded-2xl border border-dashed border-zinc-200 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-zinc-50 text-zinc-400 flex items-center justify-center mb-3">
+                            <i class="fas fa-inbox text-lg"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-zinc-700">沒有符合條件的項目</p>
+                        <p class="text-xs text-zinc-400 mt-1">點擊右上角「新增項目」或切換其他篩選條件</p>
+                    </div>`;
                 return;
             }
 
             displayItems.forEach(item => {
-                const days = (item.mode === 'cycle') ? getRemainingDays(item) : null;
+                const isCycle = item.mode === 'cycle';
+                const days = isCycle ? getRemainingDays(item) : null;
+                const lifePct = isCycle ? getLifePercentage(item) : 100;
+
+                let statusBadge = '';
+                let barColor = 'bg-emerald-500';
+                let cardAccent = '';
+
+                if (isCycle) {
+                    if (days < 0) {
+                        barColor = 'bg-rose-500';
+                        cardAccent = 'ring-1 ring-rose-500/30 bg-rose-50/10';
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>已到期 ${Math.abs(days)} 天</span>`;
+                    } else if (days <= 14) {
+                        barColor = 'bg-amber-400';
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${days === 0 ? '今天到期' : `剩餘 ${days} 天`}</span>`;
+                    } else {
+                        barColor = 'bg-emerald-500';
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-lg">剩餘 ${days} 天</span>`;
+                    }
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-lg">故障 / 視情況處理</span>`;
+                }
+
                 const card = document.createElement('div');
-                card.className = `bg-white rounded-xl shadow-sm p-5 card border-l-4 ${getStatusColor(item)}`;
+                card.className = `bento-card rounded-2xl p-5 flex flex-col justify-between ${cardAccent}`;
                 
                 card.innerHTML = `
-                    <div class="flex justify-between items-start mb-3">
-                        <span class="bg-gray-100 text-gray-600 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider">${item.category}</span>
-                        <div class="flex space-x-3 text-sm">
-                             <button onclick="startEdit('${item.id}')" class="text-blue-400 hover:text-blue-600" title="編輯項目"><i class="fas fa-pen text-xs"></i></button>
-                             <button onclick="updateItemStatus('${item.id}')" class="text-green-400 hover:text-green-600" title="剛剛換新"><i class="fas fa-sync-alt"></i></button>
-                             <button onclick="deleteItem('${item.id}')" class="text-red-200 hover:text-red-500" title="刪除"><i class="fas fa-trash-alt"></i></button>
-                        </div>
-                    </div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-1">${item.name}</h3>
-                    <div class="text-[11px] text-gray-400 mb-4">
-                        <i class="far fa-calendar-alt mr-1"></i>上次: ${item.lastDate} · <i class="fas fa-redo mr-1"></i>次數: ${item.count}
-                    </div>
-                    ${item.mode === 'cycle' ? `
-                        <div class="flex justify-between items-end pt-3 border-t border-gray-50">
-                            <div class="text-[11px] text-gray-400 font-medium">預計: ${getNextDate(item)}</div>
-                            <div class="text-sm font-black ${days < 0 ? 'text-red-500' : (days < 7 ? 'text-yellow-500' : 'text-green-500')}">
-                                ${days < 0 ? '已過期' : '剩餘'} ${Math.abs(days)} 天
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-[11px] font-semibold text-zinc-600 bg-zinc-100 px-2.5 py-1 rounded-lg tracking-wide">${escapeHtml(item.category)}</span>
+                            <div class="flex items-center gap-1">
+                                <button onclick="openEditModal('${item.id}')" class="w-7 h-7 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition" title="編輯">
+                                    <i class="fas fa-pen text-[11px]"></i>
+                                </button>
+                                <button onclick="deleteItem('${item.id}')" class="w-7 h-7 rounded-lg text-zinc-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition" title="刪除">
+                                    <i class="fas fa-trash-alt text-[11px]"></i>
+                                </button>
                             </div>
                         </div>
-                    ` : '<div class="pt-3 border-t border-gray-50 text-[11px] text-gray-400 italic">故障或用完時手動更新</div>'}
+
+                        <h3 class="text-base font-bold text-zinc-900 leading-snug">${escapeHtml(item.name)}</h3>
+                        ${item.note ? `<p class="text-xs text-zinc-500 mt-1 font-medium"><i class="fas fa-hashtag text-[10px] text-zinc-400 mr-1"></i>${escapeHtml(item.note)}</p>` : ''}
+
+                        <div class="mt-4 pt-3.5 border-t border-zinc-100 grid grid-cols-2 gap-2 text-xs">
+                            <div>
+                                <span class="text-zinc-400 block text-[11px]">上次維護 / 更換</span>
+                                <span class="font-semibold text-zinc-700 mt-0.5 block">${item.lastDate}</span>
+                            </div>
+                            ${isCycle ? `
+                            <div>
+                                <span class="text-zinc-400 block text-[11px]">預計下次 (每${item.intervalValue}${item.intervalUnit === 'month' ? '月' : '天'})</span>
+                                <span class="font-semibold text-zinc-700 mt-0.5 block">${getNextDateStr(item)}</span>
+                            </div>` : `
+                            <div>
+                                <span class="text-zinc-400 block text-[11px]">累計紀錄</span>
+                                <button onclick="showHistory('${item.id}')" class="font-semibold text-zinc-900 hover:underline mt-0.5 inline-flex items-center gap-1">
+                                    ${item.count} 次 <i class="fas fa-chevron-right text-[9px] text-zinc-400"></i>
+                                </button>
+                            </div>`}
+                        </div>
+
+                        ${isCycle ? `
+                        <div class="mt-3.5">
+                            <div class="flex justify-between items-center text-[11px] mb-1.5">
+                                <span class="text-zinc-400">週期剩餘</span>
+                                <button onclick="showHistory('${item.id}')" class="text-zinc-500 hover:text-zinc-900 font-medium transition">
+                                    累計 ${item.count} 次 <i class="fas fa-history text-[10px] ml-0.5"></i>
+                                </button>
+                            </div>
+                            <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${days < 0 ? 100 : lifePct}%"></div>
+                            </div>
+                        </div>` : ''}
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
+                        ${statusBadge}
+                        <button onclick="openActionModal('${item.id}')" class="bg-zinc-100 hover:bg-zinc-900 text-zinc-800 hover:text-white active:scale-95 text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                            <i class="fas fa-rotate text-[11px]"></i>
+                            <span>維護 / 換新</span>
+                        </button>
+                    </div>
                 `;
                 dashboard.appendChild(card);
             });
         }
 
-        // --- 核心功能：進入編輯模式 ---
-        function startEdit(id) {
+        // --- 膠囊分類列與統計更新 ---
+        function updateCategoryUI() {
+            const cats = [...new Set(items.map(i => i.category))].sort();
+            
+            if (categoryFilter !== 'all' && !cats.includes(categoryFilter)) {
+                categoryFilter = 'all';
+            }
+
+            document.getElementById('categoryList').innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join('');
+
+            const container = document.getElementById('categoryPills');
+            const allActive = categoryFilter === 'all';
+            
+            let html = `
+                <button onclick="setCategoryFilter('all')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${allActive ? 'bg-zinc-900 text-white shadow-xs' : 'bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50'}">
+                    全部
+                </button>
+            `;
+
+            cats.forEach(cat => {
+                const isActive = categoryFilter === cat;
+                html += `
+                    <button onclick="setCategoryFilter('${escapeHtml(cat)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${isActive ? 'bg-zinc-900 text-white shadow-xs' : 'bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50'}">
+                        ${escapeHtml(cat)}
+                    </button>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function setCategoryFilter(cat) {
+            categoryFilter = cat;
+            render();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            render();
+        }
+
+        function updateDashboardStats() {
+            let expired = 0, soon = 0;
+            items.forEach(item => {
+                if (item.mode === 'cycle') {
+                    const days = getRemainingDays(item);
+                    if (days < 0) expired++;
+                    else if (days <= 14) soon++;
+                }
+            });
+            document.getElementById('count-expired').textContent = expired;
+            document.getElementById('count-soon').textContent = soon;
+            document.getElementById('count-all').textContent = items.length;
+        }
+
+        function setStatusFilter(type) {
+            statusFilter = type;
+            document.querySelectorAll('.stat-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-zinc-900', 'ring-rose-500', 'ring-amber-400');
+            });
+            const activeBtn = document.getElementById(`stat-${type}`);
+            const ringColor = type === 'expired' ? 'ring-rose-500' : (type === 'soon' ? 'ring-amber-400' : 'ring-zinc-900');
+            activeBtn.classList.add('ring-2', ringColor);
+            render();
+        }
+
+        // --- 維護 / 換新 自訂日期 Modal 控制 ---
+        function openActionModal(id) {
             const item = items.find(i => i.id === id);
             if (!item) return;
 
-            // 1. 填入表單
+            document.getElementById('actionItemId').value = item.id;
+            document.getElementById('actionItemName').textContent = item.name;
+            document.getElementById('actionDate').value = getTodayLocalStr();
+            document.getElementById('actionModal').classList.remove('hidden');
+        }
+
+        document.getElementById('actionForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('actionItemId').value;
+            const selectedDate = document.getElementById('actionDate').value;
+            const item = items.find(i => i.id === id);
+            if (!item || !selectedDate) return;
+
+            item.count = (item.count || 0) + 1;
+            const updatedHistory = [selectedDate, ...(item.history || [])];
+            // 依日期由新到舊排序，確保若補登過去日期，仍以最新日期作為計算下次週期的基準
+            updatedHistory.sort((a, b) => b.localeCompare(a));
+            item.history = updatedHistory;
+            item.lastDate = updatedHistory[0];
+
+            saveAndRender();
+            toggleModal('actionModal');
+        });
+
+        // --- 新增 / 編輯 Modal 表單控制 ---
+        function openAddModal() {
+            document.getElementById('editingId').value = '';
+            document.getElementById('itemForm').reset();
+            document.getElementById('lastDate').value = getTodayLocalStr();
+            document.getElementById('formTitle').textContent = '新增維護 / 耗材項目';
+            document.getElementById('submitBtn').textContent = '儲存項目';
+            toggleModeUI();
+            document.getElementById('formModal').classList.remove('hidden');
+        }
+
+        function openEditModal(id) {
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+
             document.getElementById('editingId').value = item.id;
             document.getElementById('category').value = item.category;
             document.getElementById('name').value = item.name;
+            document.getElementById('note').value = item.note || '';
             document.querySelector(`input[name="mode"][value="${item.mode}"]`).checked = true;
             document.getElementById('intervalValue').value = item.intervalValue || 3;
             document.getElementById('intervalUnit').value = item.intervalUnit || 'month';
             document.getElementById('lastDate').value = item.lastDate;
 
-            // 2. 切換 UI 狀態
-            document.getElementById('formTitle').textContent = "編輯耗材項目";
-            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-check mr-1"></i> 更新項目內容';
-            document.getElementById('submitBtn').classList.replace('bg-blue-600', 'bg-indigo-600');
-            document.getElementById('cancelEditBtn').classList.remove('hidden');
-            document.getElementById('formContainer').classList.add('editing-mode');
-
+            document.getElementById('formTitle').textContent = '編輯項目';
+            document.getElementById('submitBtn').textContent = '儲存修改';
             toggleModeUI();
-            
-            // 3. 捲動到頂端
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('formModal').classList.remove('hidden');
         }
 
-        // --- 重置表單 (回到新增模式) ---
-        function resetForm() {
-            document.getElementById('editingId').value = "";
-            document.getElementById('itemForm').reset();
-            document.getElementById('lastDate').valueAsDate = new Date();
-            document.getElementById('formTitle').textContent = "新增耗材項目";
-            document.getElementById('submitBtn').innerHTML = '<i class="fas fa-plus mr-1"></i> 儲存項目';
-            document.getElementById('submitBtn').classList.replace('bg-indigo-600', 'bg-blue-600');
-            document.getElementById('cancelEditBtn').classList.add('hidden');
-            document.getElementById('formContainer').classList.remove('editing-mode');
-            toggleModeUI();
+        function closeFormModal() {
+            document.getElementById('formModal').classList.add('hidden');
         }
 
-        // --- 儲存 (新增或更新) ---
         document.getElementById('itemForm').addEventListener('submit', (e) => {
             e.preventDefault();
             const editId = document.getElementById('editingId').value;
+            const lastDateVal = document.getElementById('lastDate').value;
             
             const itemData = {
                 category: document.getElementById('category').value.trim(),
                 name: document.getElementById('name').value.trim(),
+                note: document.getElementById('note').value.trim(),
                 mode: document.querySelector('input[name="mode"]:checked').value,
                 intervalValue: document.getElementById('intervalValue').value,
                 intervalUnit: document.getElementById('intervalUnit').value,
-                lastDate: document.getElementById('lastDate').value
+                lastDate: lastDateVal
             };
 
             if (editId) {
-                // 更新邏輯
                 const index = items.findIndex(i => i.id === editId);
-                items[index] = { ...items[index], ...itemData };
-                alert('項目已成功更新');
+                const updatedHistory = [...(items[index].history || [])];
+                if (updatedHistory.length > 0 && updatedHistory[0] !== lastDateVal) {
+                    updatedHistory[0] = lastDateVal;
+                    updatedHistory.sort((a, b) => b.localeCompare(a));
+                }
+                items[index] = { ...items[index], ...itemData, lastDate: updatedHistory[0] || lastDateVal, history: updatedHistory };
             } else {
-                // 新增邏輯
-                const newItem = {
+                items.push({
                     id: Date.now().toString(),
                     ...itemData,
-                    count: 1
-                };
-                items.push(newItem);
-                document.getElementById('categoryFilter').value = 'all'; 
+                    count: 1,
+                    history: [lastDateVal]
+                });
+                categoryFilter = 'all';
+                setStatusFilter('all');
             }
 
             saveAndRender();
-            resetForm();
+            closeFormModal();
         });
 
-        // --- 基礎邏輯函式 ---
-        function updateCategoryUI(current) {
-            const cats = [...new Set(items.map(i => i.category))].sort();
-            document.getElementById('categoryList').innerHTML = cats.map(c => `<option value="${c}">`).join('');
-            
-            const filter = document.getElementById('categoryFilter');
-            filter.innerHTML = '<option value="all">顯示全部項目</option>' + 
-                cats.map(c => `<option value="${c}" ${c === current ? 'selected' : ''}>${c}</option>`).join('');
-        }
-
-        function getRemainingDays(item) {
-            const next = new Date(getNextDate(item));
-            return Math.ceil((next - new Date()) / (86400000));
-        }
-
-        function getNextDate(item) {
-            const d = new Date(item.lastDate);
-            const v = parseInt(item.intervalValue);
-            if(item.intervalUnit === 'month') d.setMonth(d.getMonth() + v);
-            else d.setDate(d.getDate() + v);
-            return d.toISOString().split('T')[0];
-        }
-
-        function getStatusColor(item) {
-            if (item.mode === 'manual') return 'border-gray-200';
-            const r = getRemainingDays(item);
-            return r < 0 ? 'border-red-500' : (r < 7 ? 'border-yellow-400' : 'border-green-400');
-        }
-
-        function updateItemStatus(id) {
-            if(!confirm('確認將更換日期更新為今天？')) return;
+        // --- 歷史紀錄與刪除 ---
+        function showHistory(id) {
             const item = items.find(i => i.id === id);
-            item.lastDate = new Date().toISOString().split('T')[0];
-            item.count++;
-            saveAndRender();
+            if (!item) return;
+            document.getElementById('historyTitle').textContent = `${item.name} · 維護 / 更換紀錄`;
+            const list = document.getElementById('historyList');
+            const records = item.history || [item.lastDate];
+            
+            list.innerHTML = records.map((date, idx) => `
+                <div class="flex justify-between items-center bg-zinc-50 px-3.5 py-2.5 rounded-xl border border-zinc-100">
+                    <span class="text-xs font-semibold text-zinc-400">第 ${records.length - idx} 次</span>
+                    <span class="font-bold text-zinc-800 text-xs">${date}</span>
+                </div>
+            `).join('');
+            toggleModal('historyModal');
         }
 
         function deleteItem(id) {
-            if(!confirm('確定刪除此項目？此動作無法復原。')) return;
+            const item = items.find(i => i.id === id);
+            if (!confirm(`確定要刪除「${item?.name}」嗎？此動作無法復原。`)) return;
             items = items.filter(i => i.id !== id);
             saveAndRender();
         }
 
         function toggleModeUI() {
             const isCycle = document.querySelector('input[name="mode"]:checked').value === 'cycle';
-            document.getElementById('cycleInputGroup').style.display = isCycle ? 'flex' : 'none';
+            document.getElementById('cycleInputGroup').style.display = isCycle ? 'grid' : 'none';
         }
 
         function toggleModal(id) { document.getElementById(id).classList.toggle('hidden'); }
         function saveAndRender() { localStorage.setItem('consumableItems', JSON.stringify(items)); render(); }
+        
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
         function exportData() {
-            const blob = new Blob([JSON.stringify(items)], {type: "application/json"});
+            const blob = new Blob([JSON.stringify(items, null, 2)], {type: "application/json"});
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `家庭耗材備份_${new Date().toLocaleDateString()}.json`;
+            a.download = `家庭耗材與保養備份_${getTodayLocalStr()}.json`;
             a.click();
         }
+
         function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
             const reader = new FileReader();
             reader.onload = e => {
                 try {
-                    items = JSON.parse(e.target.result);
-                    saveAndRender();
-                    alert('匯入完成');
-                } catch(err) { alert('檔案格式不正確'); }
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error();
+                    if (confirm(`讀取到 ${imported.length} 筆資料。按下「確定」將覆蓋目前裝置的紀錄，是否繼續？`)) {
+                        items = imported.map(item => ({
+                            ...item,
+                            note: item.note || '',
+                            history: Array.isArray(item.history) ? item.history : [item.lastDate]
+                        }));
+                        saveAndRender();
+                        toggleModal('settingsModal');
+                        alert('資料已成功還原！');
+                    }
+                } catch(err) { 
+                    alert('備份檔案格式不正確，請確認選擇的是本系統匯出的 .json 檔案。'); 
+                }
+                input.value = '';
             };
-            reader.readAsText(input.files[0]);
+            reader.readAsText(file);
         }
 
         render();
