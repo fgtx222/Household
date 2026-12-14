@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>家庭耗材管家 v3.1</title>
+    <title>家庭耗材與保養管家 v3.2 · 森系靜謐版</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,31 +11,42 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --bg-canvas: #f4f5f7;
+            --bg-canvas: #EEF2EE;        /* 霧綠灰白主畫布 */
+            --bg-card: #FAFBF9;          /* 溫潤米白卡片 */
+            --color-sage: #8FA394;       /* 鼠尾草綠輔助色 */
+            --color-slate-blue: #7C909A; /* 靜謐灰藍 */
+            --color-moss: #3E5947;       /* 深苔綠強調色 */
+            --color-moss-dark: #2E4435;  /* 深苔綠懸停 */
+            --text-main: #26332A;        /* 深林墨綠主文字 */
+            --text-muted: #647569;       /* 苔灰次要文字 */
         }
         body { 
             font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; 
             background-color: var(--bg-canvas);
-            color: #18181b;
+            color: var(--text-main);
             -webkit-tap-highlight-color: transparent;
             font-feature-settings: "tnum";
             font-variant-numeric: tabular-nums;
         }
+        /* 森系霧面玻璃頂部導覽 */
         .glass-header {
-            background: rgba(244, 245, 247, 0.82);
+            background: rgba(238, 242, 238, 0.85);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(143, 163, 148, 0.25);
         }
+        /* 森系 Bento 卡片 */
         .bento-card {
-            background: #ffffff;
-            border: 1px solid rgba(24, 24, 27, 0.06);
-            box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.03), 0 1px 3px -1px rgba(0, 0, 0, 0.02);
+            background: var(--bg-card);
+            border: 1px solid rgba(143, 163, 148, 0.24);
+            box-shadow: 0 4px 16px -4px rgba(62, 89, 71, 0.05), 0 1px 3px -1px rgba(62, 89, 71, 0.03);
             transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .bento-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.06), 0 4px 8px -4px rgba(0, 0, 0, 0.03);
-            border-color: rgba(24, 24, 27, 0.12);
+            background: #FFFFFF;
+            box-shadow: 0 12px 24px -6px rgba(62, 89, 71, 0.09), 0 4px 8px -4px rgba(62, 89, 71, 0.04);
+            border-color: rgba(143, 163, 148, 0.45);
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -52,23 +63,23 @@
 <body class="pb-24">
 
     <!-- 玻璃擬態頂部導覽列 -->
-    <header class="glass-header sticky top-0 z-30 border-b border-zinc-200/70">
+    <header class="glass-header sticky top-0 z-30">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center shadow-sm">
-                    <i class="fas fa-layer-group text-sm"></i>
+                <div class="w-9 h-9 rounded-xl bg-[#3E5947] text-[#FAFBF9] flex items-center justify-center shadow-sm">
+                    <i class="fas fa-leaf text-sm"></i>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-900 leading-none">耗材與保養管家</h1>
-                    <p class="text-[11px] text-zinc-400 font-medium mt-0.5">Home Maintenance & Supplies</p>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#26332A] leading-none">耗材與保養管家</h1>
+                    <p class="text-[11px] text-[#647569] font-medium mt-0.5">Home Maintenance & Supplies</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="toggleModal('settingsModal')" class="w-9 h-9 rounded-xl bg-white border border-zinc-200/80 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 flex items-center justify-center transition shadow-2xs" title="資料備份與還原">
+                <button onclick="toggleModal('settingsModal')" class="w-9 h-9 rounded-xl bg-[#FAFBF9] border border-[#8FA394]/35 text-[#4D6153] hover:text-[#26332A] hover:bg-white flex items-center justify-center transition shadow-2xs" title="資料備份與還原">
                     <i class="fas fa-cloud-arrow-up text-sm"></i>
                 </button>
-                <button onclick="openAddModal()" class="bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <button onclick="openAddModal()" class="bg-[#3E5947] hover:bg-[#2E4435] active:scale-95 text-[#FAFBF9] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
                     <i class="fas fa-plus text-xs"></i>
                     <span>新增項目</span>
                 </button>
@@ -82,34 +93,34 @@
         <section class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-6">
             <button onclick="setStatusFilter('expired')" id="stat-expired" class="stat-btn bento-card rounded-2xl p-3.5 sm:p-4 text-left relative overflow-hidden">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-zinc-500">已到期</span>
-                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                    <span class="text-xs font-semibold text-[#647569]">已到期</span>
+                    <span class="w-2 h-2 rounded-full bg-[#C25951]"></span>
                 </div>
                 <div class="flex items-baseline gap-1">
-                    <span id="count-expired" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tracking-tight">0</span>
-                    <span class="text-[11px] text-zinc-400 font-medium">項</span>
+                    <span id="count-expired" class="text-2xl sm:text-3xl font-extrabold text-[#B84A42] tracking-tight">0</span>
+                    <span class="text-[11px] text-[#8FA394] font-medium">項</span>
                 </div>
             </button>
 
             <button onclick="setStatusFilter('soon')" id="stat-soon" class="stat-btn bento-card rounded-2xl p-3.5 sm:p-4 text-left relative overflow-hidden">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-zinc-500">14天內到期</span>
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span class="text-xs font-semibold text-[#647569]">14天內到期</span>
+                    <span class="w-2 h-2 rounded-full bg-[#C88A36]"></span>
                 </div>
                 <div class="flex items-baseline gap-1">
-                    <span id="count-soon" class="text-2xl sm:text-3xl font-extrabold text-amber-500 tracking-tight">0</span>
-                    <span class="text-[11px] text-zinc-400 font-medium">項</span>
+                    <span id="count-soon" class="text-2xl sm:text-3xl font-extrabold text-[#B87B28] tracking-tight">0</span>
+                    <span class="text-[11px] text-[#8FA394] font-medium">項</span>
                 </div>
             </button>
 
-            <button onclick="setStatusFilter('all')" id="stat-all" class="stat-btn bento-card rounded-2xl p-3.5 sm:p-4 text-left relative overflow-hidden ring-2 ring-zinc-900">
+            <button onclick="setStatusFilter('all')" id="stat-all" class="stat-btn bento-card rounded-2xl p-3.5 sm:p-4 text-left relative overflow-hidden ring-2 ring-[#3E5947]">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-zinc-500">全部項目</span>
-                    <span class="w-2 h-2 rounded-full bg-zinc-800"></span>
+                    <span class="text-xs font-semibold text-[#647569]">全部項目</span>
+                    <span class="w-2 h-2 rounded-full bg-[#3E5947]"></span>
                 </div>
                 <div class="flex items-baseline gap-1">
-                    <span id="count-all" class="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">0</span>
-                    <span class="text-[11px] text-zinc-400 font-medium">項</span>
+                    <span id="count-all" class="text-2xl sm:text-3xl font-extrabold text-[#26332A] tracking-tight">0</span>
+                    <span class="text-[11px] text-[#8FA394] font-medium">項</span>
                 </div>
             </button>
         </section>
@@ -117,9 +128,9 @@
         <!-- 搜尋框 + 膠囊分類橫向滑動列 -->
         <section class="mb-6 space-y-3">
             <div class="relative">
-                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
-                <input type="text" id="searchInput" oninput="render()" placeholder="搜尋品項名稱、設備分類或規格型號..." class="w-full pl-9 pr-9 py-2.5 bg-white border border-zinc-200/80 rounded-xl text-sm text-zinc-800 placeholder-zinc-400 shadow-2xs focus:outline-none focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-400 transition">
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 text-xs">
+                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8FA394] text-xs"></i>
+                <input type="text" id="searchInput" oninput="render()" placeholder="搜尋品項名稱、設備分類或規格型號..." class="w-full pl-9 pr-9 py-2.5 bg-[#FAFBF9] focus:bg-white border border-[#8FA394]/35 rounded-xl text-sm text-[#26332A] placeholder-[#8FA394] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#3E5947]/20 focus:border-[#3E5947] transition">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#8FA394] hover:text-[#3E5947] text-xs">
                     <i class="fas fa-times-circle"></i>
                 </button>
             </div>
@@ -132,15 +143,15 @@
 
     </main>
 
-    <!-- 維護 / 換新 日期選擇 Modal (取代原本生硬的瀏覽器 confirm 彈窗) -->
-    <div id="actionModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate">
-            <div class="flex justify-between items-start pb-3 mb-4 border-b border-zinc-100">
+    <!-- 維護 / 換新 日期選擇 Modal -->
+    <div id="actionModal" class="fixed inset-0 bg-[#1F2B23]/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-[#FAFBF9] w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#8FA394]/30 p-6 modal-animate">
+            <div class="flex justify-between items-start pb-3 mb-4 border-b border-[#8FA394]/20">
                 <div>
-                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">更新保養 / 更換進度</span>
-                    <h3 id="actionItemName" class="text-base font-bold text-zinc-900 mt-1.5 leading-snug">項目名稱</h3>
+                    <span class="text-[11px] font-bold text-[#3E5947] bg-[#E3EBE4] px-2.5 py-0.5 rounded-md">更新保養 / 更換進度</span>
+                    <h3 id="actionItemName" class="text-base font-bold text-[#26332A] mt-1.5 leading-snug">項目名稱</h3>
                 </div>
-                <button onclick="toggleModal('actionModal')" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-500 hover:text-zinc-800 flex items-center justify-center shrink-0">
+                <button onclick="toggleModal('actionModal')" class="w-8 h-8 rounded-full bg-[#E5ECE6] text-[#647569] hover:text-[#26332A] flex items-center justify-center shrink-0 transition">
                     <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
@@ -149,16 +160,16 @@
                 <input type="hidden" id="actionItemId" value="">
                 
                 <div>
-                    <label class="block text-xs font-semibold text-zinc-600 mb-1.5">完成維護 / 更換日期</label>
-                    <input type="date" id="actionDate" class="w-full border border-zinc-200 bg-zinc-50/70 focus:bg-white px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-800 focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none" required>
-                    <p class="text-[11px] text-zinc-400 mt-1.5">預設為今日，若為前幾天處理可點選日曆補登，下次週期將以此日期重新計算。</p>
+                    <label class="block text-xs font-semibold text-[#4D6153] mb-1.5">完成維護 / 更換日期</label>
+                    <input type="date" id="actionDate" class="w-full border border-[#8FA394]/40 bg-white px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#26332A] focus:ring-2 focus:ring-[#3E5947]/20 focus:border-[#3E5947] outline-none" required>
+                    <p class="text-[11px] text-[#647569] mt-1.5 leading-relaxed">預設為今日，若為前幾天處理可點選日曆補登，下次週期將以此日期重新計算。</p>
                 </div>
 
                 <div class="pt-2 flex gap-2.5">
-                    <button type="button" onclick="toggleModal('actionModal')" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-2.5 rounded-xl text-sm transition">
+                    <button type="button" onclick="toggleModal('actionModal')" class="flex-1 bg-[#E5ECE6] hover:bg-[#D8E2D9] text-[#4D6153] font-semibold py-2.5 rounded-xl text-sm transition">
                         取消
                     </button>
-                    <button type="submit" class="flex-2 w-2/3 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                    <button type="submit" class="flex-2 w-2/3 bg-[#3E5947] hover:bg-[#2E4435] text-[#FAFBF9] font-semibold py-2.5 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-1.5">
                         <i class="fas fa-check text-xs"></i>
                         <span>確認更新紀錄</span>
                     </button>
@@ -168,11 +179,11 @@
     </div>
 
     <!-- 新增 / 編輯 抽屜式 Modal -->
-    <div id="formModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate max-h-[92vh] overflow-y-auto">
-            <div class="flex justify-between items-center pb-4 mb-5 border-b border-zinc-100">
-                <h2 id="formTitle" class="text-lg font-bold text-zinc-900">新增維護 / 耗材項目</h2>
-                <button onclick="closeFormModal()" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800 flex items-center justify-center transition">
+    <div id="formModal" class="fixed inset-0 bg-[#1F2B23]/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-[#FAFBF9] w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#8FA394]/30 p-6 modal-animate max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-4 mb-5 border-b border-[#8FA394]/20">
+                <h2 id="formTitle" class="text-lg font-bold text-[#26332A]">新增維護 / 耗材項目</h2>
+                <button onclick="closeFormModal()" class="w-8 h-8 rounded-full bg-[#E5ECE6] text-[#647569] hover:bg-[#D8E2D9] hover:text-[#26332A] flex items-center justify-center transition">
                     <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
@@ -182,43 +193,43 @@
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">設備 / 空間分類 *</label>
-                        <input type="text" id="category" list="categoryList" class="w-full rounded-xl border-zinc-200 bg-zinc-50/50 focus:bg-white border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition" placeholder="如：飲水機、空氣清淨機" required autocomplete="off">
+                        <label class="block text-xs font-semibold text-[#4D6153] mb-1.5">設備 / 空間分類 *</label>
+                        <input type="text" id="category" list="categoryList" class="w-full rounded-xl border-[#8FA394]/40 bg-white border px-3.5 py-2.5 text-sm text-[#26332A] placeholder-[#8FA394] focus:ring-2 focus:ring-[#3E5947]/20 focus:border-[#3E5947] outline-none transition" placeholder="如：飲水機、空氣清淨機" required autocomplete="off">
                         <datalist id="categoryList"></datalist>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">品項 / 維護項目名稱 *</label>
-                        <input type="text" id="name" class="w-full rounded-xl border-zinc-200 bg-zinc-50/50 focus:bg-white border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-zinc-900/10 focus:border-zinc-900 outline-none transition" placeholder="如：清洗前置濾網、RO濾心" required>
+                        <label class="block text-xs font-semibold text-[#4D6153] mb-1.5">品項 / 維護項目名稱 *</label>
+                        <input type="text" id="name" class="w-full rounded-xl border-[#8FA394]/40 bg-white border px-3.5 py-2.5 text-sm text-[#26332A] placeholder-[#8FA394] focus:ring-2 focus:ring-[#3E5947]/20 focus:border-[#3E5947] outline-none transition" placeholder="如：清洗前置濾網、RO濾心" required>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-zinc-600 mb-1.5">週期模式</label>
-                    <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-xl">
+                    <label class="block text-xs font-semibold text-[#4D6153] mb-1.5">週期模式</label>
+                    <div class="grid grid-cols-2 gap-1.5 bg-[#E5ECE6] p-1 rounded-xl">
                         <label class="cursor-pointer">
                             <input type="radio" name="mode" value="cycle" checked onchange="toggleModeUI()" class="peer sr-only">
-                            <div class="text-center py-2 text-xs font-semibold rounded-lg text-zinc-500 peer-checked:bg-white peer-checked:text-zinc-900 peer-checked:shadow-2xs transition">
+                            <div class="text-center py-2 text-xs font-semibold rounded-lg text-[#647569] peer-checked:bg-[#FAFBF9] peer-checked:text-[#3E5947] peer-checked:shadow-2xs transition">
                                 <i class="far fa-clock mr-1"></i>固定週期維護 / 更換
                             </div>
                         </label>
                         <label class="cursor-pointer">
                             <input type="radio" name="mode" value="manual" onchange="toggleModeUI()" class="peer sr-only">
-                            <div class="text-center py-2 text-xs font-semibold rounded-lg text-zinc-500 peer-checked:bg-white peer-checked:text-zinc-900 peer-checked:shadow-2xs transition">
+                            <div class="text-center py-2 text-xs font-semibold rounded-lg text-[#647569] peer-checked:bg-[#FAFBF9] peer-checked:text-[#3E5947] peer-checked:shadow-2xs transition">
                                 <i class="fas fa-wrench mr-1"></i>故障 / 視情況處理
                             </div>
                         </label>
                     </div>
                 </div>
 
-                <div id="cycleInputGroup" class="grid grid-cols-2 gap-3 bg-zinc-50 p-3.5 rounded-xl border border-zinc-200/60">
+                <div id="cycleInputGroup" class="grid grid-cols-2 gap-3 bg-[#EEF2EE]/80 p-3.5 rounded-xl border border-[#8FA394]/25">
                     <div>
-                        <label class="block text-[11px] font-semibold text-zinc-500 mb-1">週期長度</label>
-                        <input type="number" id="intervalValue" min="1" class="w-full border border-zinc-200 px-3 py-2 rounded-lg text-sm bg-white focus:border-zinc-900 outline-none" value="3">
+                        <label class="block text-[11px] font-semibold text-[#647569] mb-1">週期長度</label>
+                        <input type="number" id="intervalValue" min="1" class="w-full border border-[#8FA394]/40 px-3 py-2 rounded-lg text-sm bg-white text-[#26332A] focus:border-[#3E5947] outline-none" value="3">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-zinc-500 mb-1">時間單位</label>
-                        <select id="intervalUnit" class="w-full border border-zinc-200 px-3 py-2 rounded-lg text-sm bg-white focus:border-zinc-900 outline-none">
+                        <label class="block text-[11px] font-semibold text-[#647569] mb-1">時間單位</label>
+                        <select id="intervalUnit" class="w-full border border-[#8FA394]/40 px-3 py-2 rounded-lg text-sm bg-white text-[#26332A] focus:border-[#3E5947] outline-none">
                             <option value="month">個月</option>
                             <option value="day">天</option>
                         </select>
@@ -227,21 +238,21 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">上次維護 / 更換日期 *</label>
-                        <input type="date" id="lastDate" class="w-full border border-zinc-200 bg-zinc-50/50 focus:bg-white px-3.5 py-2.5 rounded-xl text-sm focus:border-zinc-900 outline-none" required>
+                        <label class="block text-xs font-semibold text-[#4D6153] mb-1.5">上次維護 / 更換日期 *</label>
+                        <input type="date" id="lastDate" class="w-full border border-[#8FA394]/40 bg-white px-3.5 py-2.5 rounded-xl text-sm text-[#26332A] focus:border-[#3E5947] outline-none" required>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-zinc-600 mb-1.5">型號 / 備註</label>
-                        <input type="text" id="note" class="w-full border border-zinc-200 bg-zinc-50/50 focus:bg-white px-3.5 py-2.5 rounded-xl text-sm focus:border-zinc-900 outline-none" placeholder="選填，如：水洗晾乾即可">
+                        <label class="block text-xs font-semibold text-[#4D6153] mb-1.5">型號 / 備註</label>
+                        <input type="text" id="note" class="w-full border border-[#8FA394]/40 bg-white px-3.5 py-2.5 rounded-xl text-sm text-[#26332A] placeholder-[#8FA394] focus:border-[#3E5947] outline-none" placeholder="選填，如：水洗晾乾即可">
                     </div>
                 </div>
 
                 <div class="pt-3 flex gap-2.5">
-                    <button type="button" onclick="closeFormModal()" class="flex-1 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold py-3 rounded-xl text-sm transition">
+                    <button type="button" onclick="closeFormModal()" class="flex-1 bg-[#E5ECE6] hover:bg-[#D8E2D9] text-[#4D6153] font-semibold py-3 rounded-xl text-sm transition">
                         取消
                     </button>
-                    <button type="submit" id="submitBtn" class="flex-2 w-2/3 bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-3 rounded-xl text-sm shadow-sm transition">
+                    <button type="submit" id="submitBtn" class="flex-2 w-2/3 bg-[#3E5947] hover:bg-[#2E4435] text-[#FAFBF9] font-semibold py-3 rounded-xl text-sm shadow-sm transition">
                         儲存項目
                     </button>
                 </div>
@@ -250,40 +261,40 @@
     </div>
 
     <!-- 備份與還原 Modal -->
-    <div id="settingsModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate">
-            <div class="flex justify-between items-center pb-4 mb-4 border-b border-zinc-100">
-                <h3 class="text-base font-bold text-zinc-900 flex items-center gap-2">
-                    <i class="fas fa-database text-zinc-700"></i>跨裝置資料備份與還原
+    <div id="settingsModal" class="fixed inset-0 bg-[#1F2B23]/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-[#FAFBF9] w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#8FA394]/30 p-6 modal-animate">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-[#8FA394]/20">
+                <h3 class="text-base font-bold text-[#26332A] flex items-center gap-2">
+                    <i class="fas fa-database text-[#3E5947]"></i>跨裝置資料備份與還原
                 </h3>
-                <button onclick="toggleModal('settingsModal')" class="w-8 h-8 rounded-full bg-zinc-100 text-zinc-500 hover:text-zinc-800 flex items-center justify-center">
+                <button onclick="toggleModal('settingsModal')" class="w-8 h-8 rounded-full bg-[#E5ECE6] text-[#647569] hover:text-[#26332A] flex items-center justify-center">
                     <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
             
             <div class="space-y-4">
-                <p class="text-xs text-zinc-500 leading-relaxed bg-zinc-50 p-3.5 rounded-xl border border-zinc-100">
+                <p class="text-xs text-[#4D6153] leading-relaxed bg-[#EEF2EE] p-3.5 rounded-xl border border-[#8FA394]/20">
                     資料目前儲存在此瀏覽器本機空間。更換手機或跨電腦同步時，請先匯出 JSON 備份檔，再於目標裝置匯入。
                 </p>
 
-                <button onclick="exportData()" class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                <button onclick="exportData()" class="w-full bg-[#3E5947] hover:bg-[#2E4435] text-[#FAFBF9] font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow-sm">
                     <i class="fas fa-download"></i> 匯出 JSON 備份檔
                 </button>
                 
-                <div class="border-t border-zinc-100 pt-4">
-                    <label class="block text-xs font-semibold text-zinc-700 mb-2">從備份檔還原資料：</label>
-                    <input type="file" id="importFile" accept=".json" onchange="importData(this)" class="block w-full text-xs text-zinc-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-zinc-100 file:text-zinc-800 hover:file:bg-zinc-200 cursor-pointer transition"/>
+                <div class="border-t border-[#8FA394]/20 pt-4">
+                    <label class="block text-xs font-semibold text-[#4D6153] mb-2">從備份檔還原資料：</label>
+                    <input type="file" id="importFile" accept=".json" onchange="importData(this)" class="block w-full text-xs text-[#647569] file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#E5ECE6] file:text-[#3E5947] hover:file:bg-[#D8E2D9] cursor-pointer transition"/>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- 歷史紀錄 Modal -->
-    <div id="historyModal" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
-        <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-zinc-100 p-6 modal-animate">
-            <div class="flex justify-between items-center pb-3 mb-3 border-b border-zinc-100">
-                <h3 id="historyTitle" class="text-sm font-bold text-zinc-900">維護 / 更換紀錄</h3>
-                <button onclick="toggleModal('historyModal')" class="w-7 h-7 rounded-full bg-zinc-100 text-zinc-500 flex items-center justify-center">
+    <div id="historyModal" class="fixed inset-0 bg-[#1F2B23]/40 backdrop-blur-xs hidden flex items-end sm:items-center justify-center z-50 p-0 sm:p-4">
+        <div class="bg-[#FAFBF9] w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#8FA394]/30 p-6 modal-animate">
+            <div class="flex justify-between items-center pb-3 mb-3 border-b border-[#8FA394]/20">
+                <h3 id="historyTitle" class="text-sm font-bold text-[#26332A]">維護 / 更換紀錄</h3>
+                <button onclick="toggleModal('historyModal')" class="w-7 h-7 rounded-full bg-[#E5ECE6] text-[#647569] flex items-center justify-center">
                     <i class="fas fa-times text-xs"></i>
                 </button>
             </div>
@@ -396,12 +407,12 @@
             dashboard.innerHTML = '';
             if (displayItems.length === 0) {
                 dashboard.innerHTML = `
-                    <div class="col-span-full flex flex-col items-center justify-center py-16 px-4 bg-white rounded-2xl border border-dashed border-zinc-200 text-center">
-                        <div class="w-12 h-12 rounded-2xl bg-zinc-50 text-zinc-400 flex items-center justify-center mb-3">
-                            <i class="fas fa-inbox text-lg"></i>
+                    <div class="col-span-full flex flex-col items-center justify-center py-16 px-4 bg-[#FAFBF9] rounded-2xl border border-dashed border-[#8FA394]/40 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-[#EEF2EE] text-[#8FA394] flex items-center justify-center mb-3">
+                            <i class="fas fa-seedling text-lg"></i>
                         </div>
-                        <p class="text-sm font-semibold text-zinc-700">沒有符合條件的項目</p>
-                        <p class="text-xs text-zinc-400 mt-1">點擊右上角「新增項目」或切換其他篩選條件</p>
+                        <p class="text-sm font-semibold text-[#26332A]">沒有符合條件的項目</p>
+                        <p class="text-xs text-[#647569] mt-1">點擊右上角「新增項目」或切換其他篩選條件</p>
                     </div>`;
                 return;
             }
@@ -411,24 +422,26 @@
                 const days = isCycle ? getRemainingDays(item) : null;
                 const lifePct = isCycle ? getLifePercentage(item) : 100;
 
+                // 森系柔和狀態色階
                 let statusBadge = '';
-                let barColor = 'bg-emerald-500';
+                let barColor = 'bg-[#6F8F79]'; // 鼠尾草深綠進度條
                 let cardAccent = '';
 
                 if (isCycle) {
                     if (days < 0) {
-                        barColor = 'bg-rose-500';
-                        cardAccent = 'ring-1 ring-rose-500/30 bg-rose-50/10';
-                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-lg"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>已到期 ${Math.abs(days)} 天</span>`;
+                        barColor = 'bg-[#C25951]';
+                        cardAccent = 'ring-1 ring-[#C25951]/35 bg-[#FDF8F7]';
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#B84A42] bg-[#F9EAE8] px-2.5 py-1 rounded-lg"><span class="w-1.5 h-1.5 rounded-full bg-[#C25951] animate-pulse"></span>已到期 ${Math.abs(days)} 天</span>`;
                     } else if (days <= 14) {
-                        barColor = 'bg-amber-400';
-                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${days === 0 ? '今天到期' : `剩餘 ${days} 天`}</span>`;
+                        barColor = 'bg-[#C88A36]';
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#A66D1E] bg-[#FAF0E1] px-2.5 py-1 rounded-lg"><span class="w-1.5 h-1.5 rounded-full bg-[#C88A36]"></span>${days === 0 ? '今天到期' : `剩餘 ${days} 天`}</span>`;
                     } else {
-                        barColor = 'bg-emerald-500';
-                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-lg">剩餘 ${days} 天</span>`;
+                        barColor = 'bg-[#6F8F79]';
+                        statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3E5947] bg-[#E3EBE4] px-2.5 py-1 rounded-lg">剩餘 ${days} 天</span>`;
                     }
                 } else {
-                    statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-lg">故障 / 視情況處理</span>`;
+                    // 灰藍輔助色標籤
+                    statusBadge = `<span class="inline-flex items-center gap-1.5 text-xs font-medium text-[#52656E] bg-[#E6ECEF] px-2.5 py-1 rounded-lg">故障 / 視情況處理</span>`;
                 }
 
                 const card = document.createElement('div');
@@ -437,34 +450,34 @@
                 card.innerHTML = `
                     <div>
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-[11px] font-semibold text-zinc-600 bg-zinc-100 px-2.5 py-1 rounded-lg tracking-wide">${escapeHtml(item.category)}</span>
+                            <span class="text-[11px] font-semibold text-[#3E5947] bg-[#E5ECE6] px-2.5 py-1 rounded-lg tracking-wide">${escapeHtml(item.category)}</span>
                             <div class="flex items-center gap-1">
-                                <button onclick="openEditModal('${item.id}')" class="w-7 h-7 rounded-lg text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 flex items-center justify-center transition" title="編輯">
+                                <button onclick="openEditModal('${item.id}')" class="w-7 h-7 rounded-lg text-[#8FA394] hover:text-[#3E5947] hover:bg-[#E5ECE6] flex items-center justify-center transition" title="編輯">
                                     <i class="fas fa-pen text-[11px]"></i>
                                 </button>
-                                <button onclick="deleteItem('${item.id}')" class="w-7 h-7 rounded-lg text-zinc-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition" title="刪除">
+                                <button onclick="deleteItem('${item.id}')" class="w-7 h-7 rounded-lg text-[#8FA394]/70 hover:text-[#B84A42] hover:bg-[#F9EAE8] flex items-center justify-center transition" title="刪除">
                                     <i class="fas fa-trash-alt text-[11px]"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <h3 class="text-base font-bold text-zinc-900 leading-snug">${escapeHtml(item.name)}</h3>
-                        ${item.note ? `<p class="text-xs text-zinc-500 mt-1 font-medium"><i class="fas fa-hashtag text-[10px] text-zinc-400 mr-1"></i>${escapeHtml(item.note)}</p>` : ''}
+                        <h3 class="text-base font-bold text-[#26332A] leading-snug">${escapeHtml(item.name)}</h3>
+                        ${item.note ? `<p class="text-xs text-[#647569] mt-1 font-medium"><i class="fas fa-hashtag text-[10px] text-[#8FA394] mr-1"></i>${escapeHtml(item.note)}</p>` : ''}
 
-                        <div class="mt-4 pt-3.5 border-t border-zinc-100 grid grid-cols-2 gap-2 text-xs">
+                        <div class="mt-4 pt-3.5 border-t border-[#8FA394]/20 grid grid-cols-2 gap-2 text-xs">
                             <div>
-                                <span class="text-zinc-400 block text-[11px]">上次維護 / 更換</span>
-                                <span class="font-semibold text-zinc-700 mt-0.5 block">${item.lastDate}</span>
+                                <span class="text-[#8FA394] block text-[11px]">上次維護 / 更換</span>
+                                <span class="font-semibold text-[#3A4A3F] mt-0.5 block">${item.lastDate}</span>
                             </div>
                             ${isCycle ? `
                             <div>
-                                <span class="text-zinc-400 block text-[11px]">預計下次 (每${item.intervalValue}${item.intervalUnit === 'month' ? '月' : '天'})</span>
-                                <span class="font-semibold text-zinc-700 mt-0.5 block">${getNextDateStr(item)}</span>
+                                <span class="text-[#8FA394] block text-[11px]">預計下次 (每${item.intervalValue}${item.intervalUnit === 'month' ? '月' : '天'})</span>
+                                <span class="font-semibold text-[#3A4A3F] mt-0.5 block">${getNextDateStr(item)}</span>
                             </div>` : `
                             <div>
-                                <span class="text-zinc-400 block text-[11px]">累計紀錄</span>
-                                <button onclick="showHistory('${item.id}')" class="font-semibold text-zinc-900 hover:underline mt-0.5 inline-flex items-center gap-1">
-                                    ${item.count} 次 <i class="fas fa-chevron-right text-[9px] text-zinc-400"></i>
+                                <span class="text-[#8FA394] block text-[11px]">累計紀錄</span>
+                                <button onclick="showHistory('${item.id}')" class="font-semibold text-[#3E5947] hover:underline mt-0.5 inline-flex items-center gap-1">
+                                    ${item.count} 次 <i class="fas fa-chevron-right text-[9px] text-[#8FA394]"></i>
                                 </button>
                             </div>`}
                         </div>
@@ -472,20 +485,20 @@
                         ${isCycle ? `
                         <div class="mt-3.5">
                             <div class="flex justify-between items-center text-[11px] mb-1.5">
-                                <span class="text-zinc-400">週期剩餘</span>
-                                <button onclick="showHistory('${item.id}')" class="text-zinc-500 hover:text-zinc-900 font-medium transition">
+                                <span class="text-[#8FA394]">週期剩餘</span>
+                                <button onclick="showHistory('${item.id}')" class="text-[#647569] hover:text-[#3E5947] font-medium transition">
                                     累計 ${item.count} 次 <i class="fas fa-history text-[10px] ml-0.5"></i>
                                 </button>
                             </div>
-                            <div class="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+                            <div class="w-full h-1.5 bg-[#E5ECE6] rounded-full overflow-hidden">
                                 <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${days < 0 ? 100 : lifePct}%"></div>
                             </div>
                         </div>` : ''}
                     </div>
 
-                    <div class="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
+                    <div class="mt-4 pt-3 border-t border-[#8FA394]/20 flex items-center justify-between gap-2">
                         ${statusBadge}
-                        <button onclick="openActionModal('${item.id}')" class="bg-zinc-100 hover:bg-zinc-900 text-zinc-800 hover:text-white active:scale-95 text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                        <button onclick="openActionModal('${item.id}')" class="bg-[#E5ECE6] hover:bg-[#3E5947] text-[#3E5947] hover:text-[#FAFBF9] active:scale-95 text-xs font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
                             <i class="fas fa-rotate text-[11px]"></i>
                             <span>維護 / 換新</span>
                         </button>
@@ -509,7 +522,7 @@
             const allActive = categoryFilter === 'all';
             
             let html = `
-                <button onclick="setCategoryFilter('all')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${allActive ? 'bg-zinc-900 text-white shadow-xs' : 'bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50'}">
+                <button onclick="setCategoryFilter('all')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${allActive ? 'bg-[#3E5947] text-[#FAFBF9] shadow-xs' : 'bg-[#FAFBF9] text-[#4D6153] border border-[#8FA394]/35 hover:bg-white'}">
                     全部
                 </button>
             `;
@@ -517,7 +530,7 @@
             cats.forEach(cat => {
                 const isActive = categoryFilter === cat;
                 html += `
-                    <button onclick="setCategoryFilter('${escapeHtml(cat)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${isActive ? 'bg-zinc-900 text-white shadow-xs' : 'bg-white text-zinc-600 border border-zinc-200/80 hover:bg-zinc-50'}">
+                    <button onclick="setCategoryFilter('${escapeHtml(cat)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${isActive ? 'bg-[#3E5947] text-[#FAFBF9] shadow-xs' : 'bg-[#FAFBF9] text-[#4D6153] border border-[#8FA394]/35 hover:bg-white'}">
                         ${escapeHtml(cat)}
                     </button>
                 `;
@@ -552,10 +565,10 @@
         function setStatusFilter(type) {
             statusFilter = type;
             document.querySelectorAll('.stat-btn').forEach(btn => {
-                btn.classList.remove('ring-2', 'ring-zinc-900', 'ring-rose-500', 'ring-amber-400');
+                btn.classList.remove('ring-2', 'ring-[#3E5947]', 'ring-[#C25951]', 'ring-[#C88A36]');
             });
             const activeBtn = document.getElementById(`stat-${type}`);
-            const ringColor = type === 'expired' ? 'ring-rose-500' : (type === 'soon' ? 'ring-amber-400' : 'ring-zinc-900');
+            const ringColor = type === 'expired' ? 'ring-[#C25951]' : (type === 'soon' ? 'ring-[#C88A36]' : 'ring-[#3E5947]');
             activeBtn.classList.add('ring-2', ringColor);
             render();
         }
@@ -580,7 +593,6 @@
 
             item.count = (item.count || 0) + 1;
             const updatedHistory = [selectedDate, ...(item.history || [])];
-            // 依日期由新到舊排序，確保若補登過去日期，仍以最新日期作為計算下次週期的基準
             updatedHistory.sort((a, b) => b.localeCompare(a));
             item.history = updatedHistory;
             item.lastDate = updatedHistory[0];
@@ -670,9 +682,9 @@
             const records = item.history || [item.lastDate];
             
             list.innerHTML = records.map((date, idx) => `
-                <div class="flex justify-between items-center bg-zinc-50 px-3.5 py-2.5 rounded-xl border border-zinc-100">
-                    <span class="text-xs font-semibold text-zinc-400">第 ${records.length - idx} 次</span>
-                    <span class="font-bold text-zinc-800 text-xs">${date}</span>
+                <div class="flex justify-between items-center bg-[#EEF2EE]/70 px-3.5 py-2.5 rounded-xl border border-[#8FA394]/20">
+                    <span class="text-xs font-semibold text-[#647569]">第 ${records.length - idx} 次</span>
+                    <span class="font-bold text-[#26332A] text-xs">${date}</span>
                 </div>
             `).join('');
             toggleModal('historyModal');
